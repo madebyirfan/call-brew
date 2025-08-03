@@ -11,17 +11,27 @@ import ItemList from "./ItemList";
 import CartFooter from "./CartFooter";
 import { mapToCartItems } from "@/utils/mapToCartItems";
 import { CategoryTypeResponse } from "@/types/collections/category";
+import { OfficeBoyTypeResponse } from "@/types/collections/officeBoyTypes";
+import { getOfficeBoyByRoomId } from "@/lib/api";
+import { setRoomDetails } from "@/store/roomSlice";
+import { RoomTypeResponse } from "@/types/collections/room";
 
 interface RoomPageProps {
   roomName: string;
   categories: CategoryTypeResponse[];
   allItems: ItemTypeResponse[];
+  roomId: string;
+  officeBoy: OfficeBoyTypeResponse;
+  roomData: RoomTypeResponse
 }
 
 export default function RoomPage({
   roomName,
   categories,
   allItems,
+  roomId,
+  officeBoy,
+  roomData
 }: RoomPageProps) {
   const dispatch = useDispatch();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -30,9 +40,21 @@ export default function RoomPage({
     dispatch(setItems(mapToCartItems(allItems)));
   }, [dispatch, allItems]);
 
+  useEffect(() => {
+    async function handleSetRoomDetails() {
+      if (officeBoy) {
+        dispatch(setRoomDetails({ room: roomData, officeBoy: [officeBoy] }));
+      } else {
+        const fetchedOfficeBoys = await getOfficeBoyByRoomId(roomId);
+        dispatch(setRoomDetails({ room: roomData, officeBoy: fetchedOfficeBoys }));
+      }
+    }
+
+    handleSetRoomDetails();
+  }, [dispatch, roomId, officeBoy, roomData]);
+
   const filteredItems = useMemo(() => {
     if (selectedCategory === "all") return allItems;
-    console.log(allItems, selectedCategory);
     return allItems.filter((item) => item.category === selectedCategory);
   }, [selectedCategory, allItems]);
 
@@ -46,7 +68,7 @@ export default function RoomPage({
       />
       <ItemList items={filteredItems} />
       <div className="fixed bottom-0 left-0 right-0 z-10">
-        <CartFooter />
+        <CartFooter roomId={roomId} />
       </div>
     </div>
   );

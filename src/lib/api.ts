@@ -2,6 +2,7 @@
 import { RoomTypeResponse } from '@/types/collections/room';
 import { pb } from './pocketbase';
 import { AllRoomsResponseType } from '@/types/collections/rooms';
+import { OfficeBoyTypeResponse } from '@/types/collections/officeBoyTypes';
 
 export const getRooms = async () => {
     try {
@@ -49,6 +50,17 @@ export const getRoomById = async (id: string) => {
   const data: RoomTypeResponse = await res.json();
 
   return data;
+};
+
+export const getOfficeBoyByRoomId = async (roomId: string): Promise<OfficeBoyTypeResponse[]> => {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_PB_URL}/api/collections/office_boy/records?filter=room~"${roomId}"`,
+    { headers: { 'Content-Type': 'application/json' }, cache: 'no-store' }
+  );
+
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.items;
 };
 
 
